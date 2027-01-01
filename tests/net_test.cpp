@@ -1,0 +1,21 @@
+// Start and stalls on a network like the phone's (from its log): every request takes SETUP ms for its new connection,
+// then KBS kB/s; one request at a time; the page's own answer (PAGE kB) is asked for at once (0.5.0) or when film is stored (later).
+#include "kplayer.h"
+#include <string>
+volatile int gUnderruns; struct Job { int id; yt::Str url; int prio, bytes; unsigned done; bool run; int stall; bool cut; }; static std::vector<Job> jobs; static int nid, setup, kbs, page, pageId, pageTries; static std::string files[2]; static unsigned lost; static int warm; static bool kept;
+static std::string rd(const char* p){ FILE* f=fopen(p,"rb"); std::string s; char b[65536]; size_t n; while((n=fread(b,1,sizeof b,f))>0) s.append(b,n); fclose(f); return s; }
+static int stallArg, gaps[4]={-1,-1,-1,-1}; static unsigned T0;
+// TCP in a gap: it sends again after 1.5, 4.5, 10.5, 22.5 s (each wait twice as long); a new connection's first packet after 3, 9, 21 s
+static int through(int at,int need){ for(int g=0;g<4;g+=2) if(gaps[g]>=0&&at<gaps[g+1]&&at+need>gaps[g]){ int from=at>gaps[g]?at:gaps[g]; int w=1500,t=from; while(t<gaps[g+1]){ t+=w; w*=2; } return t+need-(from-at); } return at+need; }
+static int add(const char* u,int len,int pr,int bytes){ Job j; j.id=++nid; j.url=yt::Str(u,len); j.prio=pr; j.bytes=bytes; j.run=false; j.stall=stallArg; stallArg=0; jobs.push_back(j); return j.id; }
+TInt CNet::Get(const TDesC8& u,const TDesC8&,TInt pr,TInt st){ stallArg=st;  std::string s((const char*)u.Ptr(),u.Length()); int a,b; sscanf(strstr(s.c_str(),"&range="),"&range=%d-%d",&a,&b); return add(s.c_str(),s.size(),pr,b-a+1); }
+void CNet::Cancel(TInt id){ for(size_t i=0;i<jobs.size();i++) if(jobs[i].id==id) jobs.erase(jobs.begin()+i--); }
+struct Obs : MKPlayerObserver { void PlayerPicture(){} } obs;
+int main(int,char** v){ files[0]=rd(v[1]); files[1]=rd(v[2]); setup=atoi(v[3]); kbs=atoi(v[4]); page=atoi(v[5]); bool later=atoi(v[6]); CNet net; CKPlayer* P=CKPlayer::NewL(obs,ETrue); P->SetNet(&net); P->SetPictureSize(320,180); yt::VFormat a,b; a.url="https://x/VID?x=1"; b.url="https://x/AUD?x=1"; a.width=256; a.height=144; a.bitrate=110000; b.durationMs=60000;
+  if(!later) pageId=add("page",4,2,page*1024); unsigned t0=T0=User::NTickCount(); P->Play(a,b,"ua",0); int stalls4=0; kept=getenv("KEPT")!=0; if(getenv("GAPS")) sscanf(getenv("GAPS"),"%d,%d,%d,%d",gaps,gaps+1,gaps+2,gaps+3); int first=0,stalls=0,stallMs=0,last=0,reqs=0; unsigned lt=t0,pageAt=0; bool asked=!later;
+  while(User::NTickCount()-t0<40000){ unsigned now=User::NTickCount(); int best=-1,run=-1; for(size_t i=0;i<jobs.size();i++){ if(jobs[i].run) run=i; if(best<0||jobs[i].prio<jobs[best].prio) best=i; }
+    if(run>=0&&jobs[run].prio>=2&&best!=run&&jobs[best].prio<2&&jobs[run].id==pageId&&pageTries<3){ jobs[run].run=false; pageTries++; run=-1; }   // the page is put back
+    if(run<0&&best>=0){ jobs[best].run=true; { int need=(jobs[best].id==warm?0:setup)+jobs[best].bytes/kbs; if(kept) warm=jobs[best].id+1; int at=(int)(now-T0), end=through(at,need); int quiet=0; for(int g=0;g<4;g+=2) if(gaps[g]>=0&&at<gaps[g+1]&&at+need>gaps[g]) quiet=(at>gaps[g]?at:gaps[g])+jobs[best].stall*1000; jobs[best].cut=jobs[best].stall&&quiet&&end>quiet; jobs[best].done=T0+(jobs[best].cut?quiet:end); } reqs++; }
+    if(run>=0&&(int)(now-jobs[run].done)>=0){ Job j=jobs[run]; jobs.erase(jobs.begin()+run); if(j.id==pageId){ pageAt=now-t0; } else { int x,y; sscanf(strstr(j.url.c_str(),"&range="),"&range=%d-%d",&x,&y); std::string& f=files[j.url.find("VID")!=yt::Str::npos?0:1]; if(y>=(int)f.size()) y=f.size()-1; std::string s=f.substr(x,y-x+1); if(j.cut){ stalls4++; P->NetDone(j.id,-1002,200,TPtrC8()); continue; } P->NetDone(j.id,0,206,TPtrC8((const TUint8*)s.data(),s.size())); } }
+    P->Poll(); kt::PlayInfo i; P->Get(i); if(!first&&i.state==kt::PPlaying) first=now-t0; if(first&&last==kt::PPlaying&&i.state==kt::PBuffering) stalls++; if(first&&i.state==kt::PBuffering) stallMs+=now-lt; if(later&&!asked&&i.bufMs-i.posMs>9000){ asked=true; pageId=add("page",4,2,page*1024); } last=i.state; lt=now; usleep(10000); }
+  printf("setup %4d ms, %3d kB/s: starts after %4.1f s, stops %d times (%.1f s), details page after %4.1f s, %d requests in 40 s\n",setup,kbs,first/1000.0,stalls,stallMs/1000.0,pageAt/1000.0,reqs); P->Stop(); return 0; }
