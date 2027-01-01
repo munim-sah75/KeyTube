@@ -6,6 +6,8 @@ KeyTube talks to YouTube directly. There is no server in between and no PC has t
 
 > Beta: it works, but expect some problems. KeyTube is unofficial. It is not made or approved by YouTube or Google, and it can stop working when YouTube changes something.
 
+> **AI disclaimer:** KeyTube's own code, this guide and the preview pictures were made with AI (Claude by Anthropic). The maker chose the features, tests the app on a real Nokia E72 and maintains it. The libraries under [Thanks and licences](#thanks-and-licences) are the work of their authors.
+
 ![KeyTube screens](docs/screens.png)
 
 **[Download](../../releases)** | [Install](#install) | [Sign in](#sign-in) | [Keys](#keys) | [Problems](#problems-and-answers) | [For developers](docs/TECHNICAL.md)
