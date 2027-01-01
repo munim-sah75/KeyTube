@@ -1,0 +1,40 @@
+// KeyTube, S60 3rd Edition FP2 SDK, GCCE
+TARGET          keytube.exe
+TARGETTYPE      exe
+UID             0x100039CE 0xE72B4C50
+SECUREID        0xE72B4C50
+VENDORID        0
+CAPABILITY      NetworkServices LocalServices ReadUserData WriteUserData UserEnvironment
+EPOCSTACKSIZE   0x14000
+EPOCHEAPSIZE    0x100000 0x3000000
+MACRO           YT_OWN_CONTAINERS
+MACRO           RYTMN_NO_STL
+
+SOURCEPATH      ..\sym
+SOURCE          app.cpp kplayer.cpp unlock.cpp net.cpp auth.cpp storage.cpp volkeys.cpp
+SOURCEPATH      ..\ui
+SOURCE          ui.cpp
+SOURCEPATH      ..\core
+SOURCE          json.cpp ytm.cpp ytv.cpp mp4.cpp live.cpp drivepick.cpp nfind.cpp
+
+SOURCEPATH      ..\data
+START RESOURCE  keytube.rss
+HEADER
+TARGETPATH      \resource\apps
+END
+START RESOURCE  keytube_reg.rss
+TARGETPATH      \private\10003a3f\import\apps
+END
+
+USERINCLUDE     ..\sym ..\ui ..\core ..\codec ..\js
+SYSTEMINCLUDE   \epoc32\include
+SYSTEMINCLUDE   \epoc32\include\remcon
+SYSTEMINCLUDE   \epoc32\include\libc
+
+STATICLIBRARY   e72codec.lib ktjs.lib ktbn.lib rtlscore.lib bearssl.lib
+LIBRARY         euser.lib apparc.lib cone.lib eikcore.lib eikcoctl.lib eikdlg.lib
+LIBRARY         avkon.lib ws32.lib fbscli.lib bitgdi.lib gdi.lib efsrv.lib bafl.lib
+LIBRARY         imageconversion.lib charconv.lib hal.lib aknicon.lib
+LIBRARY         esock.lib insock.lib commdb.lib random.lib
+LIBRARY         mediaclientaudiostream.lib estlib.lib ezlib.lib
+LIBRARY         remconcoreapi.lib remconinterfacebase.lib

@@ -1,0 +1,29 @@
+KeyTube helper: gets YouTube videos with your login and gives them to your Nokia.
+It is free and runs on your own PC. The PC must be on while you watch.
+
+1. LOGIN FILE
+   a. In your PC browser install a "cookies.txt" export add-on you trust
+      (for example "Get cookies.txt LOCALLY").
+      Allow it to work in private windows.
+   b. Open a private window and sign in to youtube.com.
+   c. In the same tab, open  https://www.youtube.com/robots.txt
+   d. Export the cookies as  cookies.txt  and put the file in THIS folder.
+   e. Close the private window. Do not sign out.
+
+2. START
+   Windows: double-click  start-helper.bat
+            (Python 3 is needed: python.org. Tick "Add python.exe to PATH".)
+            If Windows asks about the firewall, allow PRIVATE networks only.
+   Linux, macOS, Android (Termux):  sh start-helper.sh
+   The first start takes a few minutes.
+   Wait for the line:  YouTube test OK
+
+3. NOKIA (same Wi-Fi as the PC)
+   KeyTube > You > Settings > Video helper
+   Type the line that the helper shows, like  192.168.0.5/123456
+
+KEEP PRIVATE
+   cookies.txt gives access to your Google account. Never send it to anyone,
+   not to me either. It stays in this folder; the phone does not get it.
+   Using it with a program like this is not approved by YouTube, so a second
+   account is safer than your main one.

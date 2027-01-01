@@ -1,0 +1,33 @@
+NAME KTUB
+#include <eikon.rh>
+#include <eikon.rsg>
+#include <avkon.rh>
+#include <avkon.rsg>
+#include <appinfo.rh>
+RESOURCE RSS_SIGNATURE { }
+RESOURCE TBUF r_default_document_name { buf = ""; }
+RESOURCE EIK_APP_INFO { }
+RESOURCE LOCALISABLE_APP_INFO r_kt_app_info
+    {
+    short_caption = "KeyTube";
+    caption_and_icon = CAPTION_AND_ICON_INFO { caption = "KeyTube"; number_of_icons = 1; icon_file = "\\resource\\apps\\keytube_icon.mif"; };
+    }
+RESOURCE DIALOG r_kt_query
+    {
+    flags = EGeneralQueryFlags;
+    buttons = R_AVKON_SOFTKEYS_OK_CANCEL;
+    items =
+        {
+        DLG_LINE
+            {
+            type = EAknCtQuery;
+            id = EGeneralQuery;
+            control = AVKON_DATA_QUERY
+                {
+                layout = EDataLayout;
+                label = "Search YouTube";
+                control = EDWIN { flags = EEikEdwinNoHorizScrolling | EEikEdwinResizable; maxlength = 128; width = 16; lines = 1; };
+                };
+            }
+        };
+    }
